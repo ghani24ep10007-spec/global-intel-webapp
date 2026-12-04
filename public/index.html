@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Executive Visualisasi Data & Global Intel Hub v5</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .tab-active { background-color: #1E3A5F; color: #FFFFFF; }
+    .tab-idle { background-color: #FFFFFF; color: #334155; border: 1px solid #CBD5E1; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-7 space-y-6">
+
+    <!-- HEADER: POLA Z (Kiri Atas = Identitas & Big Idea, Kanan = Navigasi Modul) -->
+    <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+      <div>
+        <div class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-orange-700 bg-orange-50 border border-orange-200 px-3 py-1 rounded-full mb-2">
+          <span>Satu Warna Aksen = Satu Pesan</span> • <span id="relayNode" class="mono">VERCEL-EDGE</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          Dashboard Eksekutif &amp; Global Intelligence Hub
+        </h1>
+        <p class="text-xs text-slate-500 mt-1">
+          Terintegrasi dengan <strong>Slide Visualisasi Data Bagian 2 (PT Nusantara Ritel FY2026)</strong>, unggah file CSV/JSON mandiri, dan data pasar global.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnTabExec" onclick="switchTab('exec')" class="tab-active px-4 py-2.5 rounded-xl text-xs font-extrabold transition shadow-sm">
+          1. Data File &amp; Eksekutif
+        </button>
+        <button id="btnTabGlobal" onclick="switchTab('global')" class="tab-idle px-4 py-2.5 rounded-xl text-xs font-extrabold transition">
+          2. Data Luar Negeri &amp; Pasar Global
+        </button>
+        <button onclick="exportActiveCsv()" class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2.5 rounded-xl text-xs font-bold transition">
+          ⬇ Ekspor CSV
+        </button>
+      </div>
+    </header>
+
+    <!-- ======================================================================= -->
+    <!-- TAB 1: INTEGRASI FILE SLIDE (PT NUSANTARA RITEL) + UPLOAD CSV/JSON      -->
+    <!-- ======================================================================= -->
+    <main id="panelExec" class="space-y-6">
+
+      <!-- Alur SCR (Situation - Complication - Resolution) -->
+      <section class="grid md:grid-cols-3 gap-4 text-xs">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4">
+          <div class="font-extrabold text-slate-500 uppercase tracking-wider text-[10px]">S — Situation</div>
+          <p id="scrS" class="text-slate-700 mt-1.5 leading-relaxed font-medium">-</p>
+        </div>
+        <div class="bg-orange-50/70 border border-orange-200 rounded-2xl p-4">
+          <div class="font-extrabold text-orange-700 uppercase tracking-wider text-[10px]">C — Complication (Masalah Utama)</div>
+          <p id="scrC" class="text-slate-800 mt-1.5 leading-relaxed font-semibold">-</p>
+        </div>
+        <div class="bg-[#1E3A5F] text-white rounded-2xl p-4">
+          <div class="font-extrabold text-sky-200 uppercase tracking-wider text-[10px]">R — Resolution (Keputusan Diminta)</div>
+          <p id="scrR" class="text-slate-100 mt-1.5 leading-relaxed font-medium">-</p>
+        </div>
+      </section>
+
+      <!-- 4 KPI Executive Tiles dengan Pembanding (Prinsip 7 & 8) -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5">
+          <div class="text-xs font-semibold text-slate-500">Pendapatan FY2026</div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Rp229,9 M</div>
+          <div class="text-xs font-bold text-teal-700 mt-1">+15,8% vs 2025</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-5">
+          <div class="text-xs font-semibold text-slate-500">Laba Bersih</div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Rp39,5 M</div>
+          <div class="text-xs font-bold text-teal-700 mt-1">+8,9% vs 2025</div>
+        </div>
+        <div class="bg-white border-2 border-orange-300 rounded-2xl p-5">
+          <div class="text-xs font-semibold text-slate-500">Margin Perusahaan</div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-orange-600 mt-1">17,2%</div>
+          <div class="text-xs font-bold text-orange-700 mt-1">-1,1 poin vs 2025 (tertimbang)</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-5">
+          <div class="text-xs font-semibold text-slate-500">Realisasi Target</div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-[#1E3A5F] mt-1">104,5%</div>
+          <div class="text-xs font-semibold text-slate-500 mt-1">Rp229,9 M / Rp220,0 M</div>
+        </div>
+      </section>
+
+      <!-- ROW GRAFIK 1: Batang Horizontal Terurut (Sebelum vs Sesudah) + Garis Fokus 12 Bulan -->
+      <section class="grid lg:grid-cols-12 gap-6">
+        <!-- GRAFIK A: Horizontal Sorted Bar + Toggle Sebelum/Sesudah -->
+        <div class="lg:col-span-6 bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-slate-500 bg-slate-100 px-2 py-0.5 rounded">Grafik 1 • Batang Horizontal Terurut</span>
+              <h2 id="titleExecBar" class="text-base font-extrabold text-slate-900 mt-1">
+                Marketplace menyumbang pendapatan ke-2 terbesar, namun margin labanya hanya 6,4%
+              </h2>
+              <p class="text-[11px] text-slate-500">Garis putus-putus = margin perusahaan 17,2% • Sumbu dimulai dari 0%</p>
+            </div>
+            <div class="flex rounded-lg border border-slate-200 overflow-hidden text-[11px] font-bold">
+              <button id="btnAfter" onclick="setCompareMode('after')" class="px-2.5 py-1.5 bg-[#1E3A5F] text-white">Sesudah (Eksekutif)</button>
+              <button id="btnBefore" onclick="setCompareMode('before')" class="px-2.5 py-1.5 bg-white text-slate-600">Sebelum (Ramai)</button>
+            </div>
+          </div>
+          <div class="h-64"><canvas id="chartExecBar"></canvas></div>
+        </div>
+
+        <!-- GRAFIK B: Focused Multi-Line Chart (12 Bulan) -->
+        <div class="lg:col-span-6 bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+          <div>
+            <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-slate-500 bg-slate-100 px-2 py-0.5 rounded">Grafik 2 • Line Chart Fokus (Tren 12 Bulan)</span>
+            <h2 class="text-base font-extrabold text-slate-900 mt-1">
+              Margin Marketplace tergerus dari 11,6% menjadi 2,0% dalam 12 bulan
+            </h2>
+            <p class="text-[11px] text-slate-500">Abu-abu = 4 kanal sehat (18,3%–25,1%) • <span class="text-orange-600 font-bold">Oranye = Marketplace (komisi naik April + perang diskon)</span></p>
+          </div>
+          <div class="h-64"><canvas id="chartExecLine"></canvas></div>
+        </div>
+      </section>
+
+      <!-- ROW GRAFIK 2: Quadrant Bubble Chart + Upload File Data Anda Sendiri -->
+      <section class="grid lg:grid-cols-12 gap-6">
+        <!-- GRAFIK C: Quadrant Bubble Chart (Pendapatan vs Margin vs CAC) -->
+        <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+          <div>
+            <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-slate-500 bg-slate-100 px-2 py-0.5 rounded">Grafik 3 • Kuadran Gelembung (3 Variabel: Pendapatan, Margin &amp; CAC)</span>
+            <h2 class="text-base font-extrabold text-slate-900 mt-1">
+              Marketplace satu-satunya kanal di kuadran ‘skala besar, margin rendah’ (CAC Rp118 rb)
+            </h2>
+            <p class="text-[11px] text-slate-500">Ukuran gelembung = Biaya Akuisisi Pelanggan (CAC) • Aplikasi Seluler memberi Rp24 laba per Rp100 vs Marketplace Rp6</p>
+          </div>
+          <div class="h-72"><canvas id="chartExecBubble"></canvas></div>
+        </div>
+
+        <!-- MODUL INTEGRASI UPLOAD FILE DATA ANDA (CSV / JSON) -->
+        <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-teal-700 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded">Integrasi File Data Anda</span>
+            <h2 class="text-base font-extrabold text-slate-900">Unggah File CSV / JSON Lokal Anda</h2>
+            <p class="text-xs text-slate-500">
+              Visualisasikan file dataset Anda sendiri (mis. <span class="mono">ecommerce_sales.csv</span> atau data tugas kuliah) otomatis dengan prinsip <strong>Batang Horizontal Terurut + 1 Warna Aksen</strong>.
+            </p>
+            <label class="mt-2 flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-[#1E3A5F] bg-slate-50 rounded-xl p-4 cursor-pointer transition text-center">
+              <span class="text-xs font-bold text-[#1E3A5F]">📂 Klik untuk pilih file .CSV atau .JSON</span>
+              <span id="uploadFileName" class="text-[11px] text-slate-500 mt-1">Mendukung pemisah koma (,) dan titik koma (;) Excel</span>
+              <input id="customFileInput" type="file" accept=".csv,.json,.txt" class="hidden" onchange="handleUserFile(event)" />
+            </label>
+          </div>
+
+          <div id="customControls" class="hidden grid grid-cols-2 gap-2 text-xs">
+            <div>
+              <label class="text-[10px] font-bold text-slate-500 uppercase">Kolom Kategori (Label)</label>
+              <select id="selLabelCol" onchange="renderCustomChart()" class="w-full mt-1 border border-slate-300 rounded-lg px-2 py-1.5 text-xs"></select>
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-500 uppercase">Kolom Angka (Nilai)</label>
+              <select id="selValueCol" onchange="renderCustomChart()" class="w-full mt-1 border border-slate-300 rounded-lg px-2 py-1.5 text-xs"></select>
+            </div>
+          </div>
+
+          <div id="customChartBox" class="hidden space-y-1">
+            <h3 id="customActionTitle" class="text-xs font-extrabold text-slate-900"></h3>
+            <div class="h-44"><canvas id="chartCustomFile"></canvas></div>
+          </div>
+
+          <!-- Ringkasan Tabel 5 Kanal bawaan sebelum upload -->
+          <div id="defaultSummaryTable" class="overflow-x-auto">
+            <table class="w-full text-left text-[11px] border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="py-1.5">Kanal (FY2026)</th>
+                  <th class="py-1.5 text-right">Pendapatan</th>
+                  <th class="py-1.5 text-right">Margin</th>
+                  <th class="py-1.5 text-right">CAC</th>
+                </tr>
+              </thead>
+              <tbody id="execTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ======================================================================= -->
+    <!-- TAB 2: DATA LUAR NEGERI & PASAR GLOBAL (DENGAN GRAFIK BERBEDA & BERSIH) -->
+    <!-- ======================================================================= -->
+    <main id="panelGlobal" class="hidden space-y-6">
+
+      <!-- ROW 1: Diverging Horizontal Bar (Saham) + Vertical Bar Mulai 0 (IMF WEO) -->
+      <section class="grid lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-slate-500 bg-slate-100 px-2 py-0.5 rounded">Grafik 4 • Diverging Bar Chart (Ramah Buta Warna)</span>
+              <h2 id="titleStocks" class="text-base font-extrabold text-slate-900 mt-1">Pergerakan Indeks Saham Global Real-Time (%)</h2>
+              <p class="text-[11px] text-slate-500">Navy/Teal = menguat • <span class="text-orange-600 font-bold">Oranye = melemah</span> (mudah dibedakan tanpa bergantung merah–hijau)</p>
+            </div>
+            <button onclick="refreshGlobal()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-bold text-slate-700">↻ Refresh</button>
+          </div>
+          <div class="h-60"><canvas id="chartStocks"></canvas></div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+          <div>
+            <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-slate-500 bg-slate-100 px-2 py-0.5 rounded">Grafik 5 • Vertical Bar (Sumbu Mulai 0%)</span>
+            <h2 id="titleImf" class="text-base font-extrabold text-slate-900 mt-1">Pertumbuhan PDB Riil IMF WEO (%)</h2>
+            <p class="text-[11px] text-slate-500">Navy = pertumbuhan tertinggi • Abu-abu = pembanding lintas negara</p>
+          </div>
+          <div class="h-60"><canvas id="chartImf"></canvas></div>
+        </div>
+      </section>
+
+      <!-- ROW 2: Lollipop/Dot Plot Kurs (Posisi Paling Akurat) + Konverter -->
+      <section class="grid lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-extrabold text-sm text-slate-900">💱 Kurs Real-Time (USD/RUB/CNY/KRW/IDR)</h2>
+              <p id="fxTime" class="text-[11px] text-slate-500">Memuat...</p>
+            </div>
+            <div class="flex items-center gap-1.5 text-xs">
+              <input id="fxAmount" type="number" value="100" min="1" oninput="renderForex()" class="w-20 border border-slate-300 rounded-lg px-2 py-1 mono font-bold" />
+              <span class="mono font-bold text-[#1E3A5F]">USD</span>
+            </div>
+          </div>
+          <div id="fxGrid" class="grid grid-cols-2 gap-2.5 text-xs"></div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-5 space-y-2">
+          <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-slate-500 bg-slate-100 px-2 py-0.5 rounded">Grafik 6 • Dot / Lollipop Plot (Skala Posisi Presisi)</span>
+          <h2 class="text-base font-extrabold text-slate-900">Nilai Tukar Mata Uang Dunia Setara Rupiah (IDR)</h2>
+          <p class="text-[11px] text-slate-500">Perbandingan posisi 1 EUR, 1 USD, 1 SGD, 1 CNY, 100 JPY, 100 KRW &amp; 10 RUB terhadap IDR</p>
+          <div class="h-56"><canvas id="chartForexDot"></canvas></div>
+        </div>
+      </section>
+
+      <!-- ROW 3: Pemilih 250+ Negara + Clean Area-Line PDB + GDELT News -->
+      <section class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="loadIntel('USA')" class="pin-btn px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 hover:bg-[#1E3A5F] hover:text-white transition" data-code="USA">🇺🇸 Amerika Serikat</button>
+            <button onclick="loadIntel('RUS')" class="pin-btn px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 hover:bg-[#1E3A5F] hover:text-white transition" data-code="RUS">🇷🇺 Rusia</button>
+            <button onclick="loadIntel('CHN')" class="pin-btn px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 hover:bg-[#1E3A5F] hover:text-white transition" data-code="CHN">🇨🇳 Cina</button>
+            <button onclick="loadIntel('PRK')" class="pin-btn px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 hover:bg-[#1E3A5F] hover:text-white transition" data-code="PRK">🇰🇵 Korea Utara</button>
+            <button onclick="loadIntel('KOR')" class="pin-btn px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 hover:bg-[#1E3A5F] hover:text-white transition" data-code="KOR">🇰🇷 Korea Selatan</button>
+            <button onclick="loadIntel('IDN')" class="pin-btn px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 hover:bg-[#1E3A5F] hover:text-white transition" data-code="IDN">🇮🇩 Indonesia</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="countrySearch" type="text" placeholder="Cari 250+ negara..." class="border border-slate-300 rounded-xl px-3 py-2 text-xs w-40" />
+            <select id="countrySelect" onchange="if(this.value) loadIntel(this.value)" class="border border-slate-300 rounded-xl px-3 py-2 text-xs max-w-[180px]">
+              <option value="">Memuat negara...</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+            <div class="flex items-center gap-3">
+              <img id="cFlag" src="" alt="Bendera" class="w-14 h-10 object-cover rounded-lg border border-slate-300 bg-white" />
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 id="cName" class="text-lg font-extrabold text-slate-900">Memuat...</h3>
+                  <span id="cCode" class="mono text-xs bg-[#1E3A5F] text-white px-2 py-0.5 rounded">---</span>
+                </div>
+                <p id="cOfficial" class="text-[11px] text-slate-500">-</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-white border border-slate-200 p-2.5 rounded-lg"><div class="text-slate-400 text-[10px]">Ibu Kota</div><div id="cCapital" class="font-bold">-</div></div>
+              <div class="bg-white border border-slate-200 p-2.5 rounded-lg"><div class="text-slate-400 text-[10px]">Cuaca Live</div><div id="cWeather" class="mono font-bold text-orange-600">-</div></div>
+              <div class="bg-white border border-slate-200 p-2.5 rounded-lg"><div class="text-slate-400 text-[10px]">PDB Terkini</div><div id="kGdp" class="mono font-bold text-[#1E3A5F]">-</div></div>
+              <div class="bg-white border border-slate-200 p-2.5 rounded-lg"><div class="text-slate-400 text-[10px]">Populasi</div><div id="kPop" class="mono font-bold text-slate-800">-</div></div>
+            </div>
+            <p id="cWiki" class="text-xs text-slate-600 leading-relaxed line-clamp-4">-</p>
+          </div>
+
+          <div class="lg:col-span-7 bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+            <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-slate-500 bg-white border border-slate-200 px-2 py-0.5 rounded">Grafik 7 • Clean Area-Line Chart (Historis World Bank)</span>
+            <h3 id="titleGdp" class="text-sm font-extrabold text-slate-900">Tren Historis PDB (USD Miliar)</h3>
+            <div class="h-56"><canvas id="chartGdp"></canvas></div>
+          </div>
+        </div>
+
+        <div id="newsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+      </section>
+
+      <!-- Terminal Mirror + Katalog UN/IMF -->
+      <section class="grid lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-slate-950 text-emerald-300 rounded-2xl p-5 space-y-2">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <span class="mono text-xs font-bold">[GHANI-SERVER] TERMINAL OUTPUT MIRROR</span>
+            <button onclick="navigator.clipboard.writeText(document.getElementById('terminalMirror').textContent)" class="text-[11px] bg-slate-800 text-white px-2.5 py-1 rounded">Salin</button>
+          </div>
+          <pre id="terminalMirror" class="mono text-[11px] overflow-x-auto max-h-56 whitespace-pre">Memuat...</pre>
+        </div>
+        <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+          <h3 class="font-extrabold text-sm text-slate-900">🎓 Katalog Dataset Akademik (UN / IMF / World Bank)</h3>
+          <div id="datasetGrid" class="space-y-2 text-xs max-h-56 overflow-y-auto"></div>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <script>
+    if (window.ChartDataLabels) Chart.register(ChartDataLabels);
+    Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+    Chart.defaults.plugins.datalabels = { display: false };
+
+    let activeTab = 'exec';
+    let execData = null, compareMode = 'after';
+    let customRows = [], customHeaders = [];
+    let allCountries = [], currentIntel = null, marketData = null, datasetData = null;
+    let chExecBar = null, chExecLine = null, chExecBubble = null, chCustom = null;
+    let chStocks = null, chImf = null, chForexDot = null, chGdp = null;
+
+    function fmtId(n, dec = 1) {
+      return Number(n).toLocaleString('id-ID', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+    function fmtUsd(n) {
+      if (n === null || n === undefined || isNaN(n)) return 'Terbatas';
+      if (n >= 1e12) return '$' + fmtId(n / 1e12, 2) + ' T';
+      if (n >= 1e9)  return '$' + fmtId(n / 1e9, 1) + ' B';
+      return '$' + Number(n).toLocaleString('id-ID');
+    }
+
+    function switchTab(t) {
+      activeTab = t;
+      document.getElementById('panelExec').classList.toggle('hidden', t !== 'exec');
+      document.getElementById('panelGlobal').classList.toggle('hidden', t !== 'global');
+      document.getElementById('btnTabExec').className = (t === 'exec' ? 'tab-active' : 'tab-idle') + ' px-4 py-2.5 rounded-xl text-xs font-extrabold transition shadow-sm';
+      document.getElementById('btnTabGlobal').className = (t === 'global' ? 'tab-active' : 'tab-idle') + ' px-4 py-2.5 rounded-xl text-xs font-extrabold transition';
+      if (t === 'global' && !allCountries.length) refreshGlobal();
+    }
+
+    // Plugin Garis Acuan Vertikal (Margin Perusahaan 17,2%)
+    const verticalRefPlugin = {
+      id: 'verticalRef',
+      afterDatasetsDraw(chart, args, opts) {
+        if (!opts || opts.value === undefined) return;
+        const { ctx, chartArea: { top, bottom }, scales: { x } } = chart;
+        const xPos = x.getPixelForValue(opts.value);
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = '#1E3A5F';
+        ctx.lineWidth = 1.5;
+        ctx.moveTo(xPos, top);
+        ctx.lineTo(xPos, bottom);
+        ctx.stroke();
+        ctx.fillStyle = '#1E3A5F';
+        ctx.font = '700 11px Plus Jakarta Sans';
+        ctx.fillText(opts.label || '', xPos + 5, top + 12);
+        ctx.restore();
+      }
+    };
+
+    // Plugin Garis Kuadran untuk Bubble Chart
+    const quadrantPlugin = {
+      id: 'quadrantLines',
+      beforeDatasetsDraw(chart, args, opts) {
+        if (!opts || opts.xVal === undefined) return;
+        const { ctx, chartArea: { left, right, top, bottom }, scales: { x, y } } = chart;
+        const xPos = x.getPixelForValue(opts.xVal);
+        const yPos = y.getPixelForValue(opts.yVal);
+        ctx.save();
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = '#94A3B8';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(xPos, top); ctx.lineTo(xPos, bottom); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(left, yPos); ctx.lineTo(right, yPos); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = '700 10px Plus Jakarta Sans';
+        ctx.fillStyle = '#0F766E';
+        ctx.fillText('Margin tinggi, skala kecil → kembangkan', left + 8, top + 14);
+        ctx.fillText('Bintang → pertahankan', right - 122, top + 14);
+        ctx.fillStyle = '#EA580C';
+        ctx.fillText('Skala besar, margin rendah → evaluasi ulang', right - 220, bottom - 10);
+        ctx.fillStyle = '#64748B';
+        ctx.fillText('Margin perusahaan 17,2%', left + 8, yPos + 14);
+        ctx.restore();
+      }
+    };
+
+    function setCompareMode(mode) {
+      compareMode = mode;
+      document.getElementById('btnAfter').className = mode === 'after' ? 'px-2.5 py-1.5 bg-[#1E3A5F] text-white' : 'px-2.5 py-1.5 bg-white text-slate-600';
+      document.getElementById('btnBefore').className = mode === 'before' ? 'px-2.5 py-1.5 bg-orange-600 text-white' : 'px-2.5 py-1.5 bg-white text-slate-600';
+      renderExecBar();
+    }
+
+    function renderExecBar() {
+      if (!execData) return;
+      const ctx = document.getElementById('chartExecBar');
+      if (chExecBar) chExecBar.destroy();
+
+      if (compareMode === 'after') {
+        const sorted = execData.channels.slice().sort((a, b) => b.margin_pct - a.margin_pct);
+        document.getElementById('titleExecBar').textContent = 'Marketplace menyumbang pendapatan ke-2 terbesar, namun margin labanya hanya 6,4%';
+        chExecBar = new Chart(ctx, {
+          type: 'bar',
+          plugins: [verticalRefPlugin],
+          data: {
+            labels: sorted.map(c => c.kanal),
+            datasets: [{
+              data: sorted.map(c => c.margin_pct),
+              backgroundColor: sorted.map(c => c.status === 'masalah' ? '#EA580C' : (c.status === 'unggul' ? '#1E3A5F' : '#CBD5E1')),
+              borderRadius: 6, barThickness: 26
+            }]
+          },
+          options: {
+            indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+            layout: { padding: { right: 42 } },
+            plugins: {
+              legend: { display: false },
+              verticalRef: { value: 17.2, label: 'Margin 17,2%' },
+              datalabels: {
+                display: true, anchor: 'end', align: 'right',
+                color: (c) => sorted[c.dataIndex].status === 'masalah' ? '#EA580C' : '#1E293B',
+                font: { weight: 'bold', size: 11 },
+                formatter: v => fmtId(v, 1) + '%'
+              }
+            },
+            scales: {
+              x: { beginAtZero: true, max: 30, display: false },
+              y: { grid: { display: false }, border: { display: false }, ticks: { color: '#1E293B', font: { size: 11, weight: '600' } } }
+            }
+          }
+        });
+      } else {
+        // Contoh SEBELUM (Ramai, warna pelangi, grid tebal, judul deskriptif) sesuai Slide 26
+        const raw = execData.channels;
+        document.getElementById('titleExecBar').textContent = 'SEBELUM (Hindari): Grafik Pendapatan per Kanal Tahun 2026 — Warna Pelangi & Menyesatkan';
+        chExecBar = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: raw.map(c => c.kanal.split(' ')[0]),
+            datasets: [{
+              label: 'Pendapatan (Rp Miliar)',
+              data: raw.map(c => c.pendapatan_m),
+              backgroundColor: ['#E11D48', '#2563EB', '#FACC15', '#16A34A', '#F97316'],
+              borderColor: '#0F172A', borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: true }, datalabels: { display: true, anchor: 'end', align: 'top', color: '#0F172A', font: { size: 10 } } },
+            scales: {
+              x: { grid: { color: '#64748B' } },
+              y: { beginAtZero: true, max: 80, grid: { color: '#64748B' } }
+            }
+          }
+        });
+      }
+    }
+
+    function renderExecLine() {
+      if (!execData) return;
+      const ctx = document.getElementById('chartExecLine');
+      if (chExecLine) chExecLine.destroy();
+      const m = execData.monthly_margin;
+      const datasets = Object.entries(m.series).map(([name, arr]) => {
+        const isIssue = name === 'Marketplace';
+        return {
+          label: name,
+          data: arr,
+          borderColor: isIssue ? '#EA580C' : '#CBD5E1',
+          borderWidth: isIssue ? 3.5 : 2,
+          tension: 0.25,
+          pointRadius: arr.map((_, idx) => (isIssue && (idx === 0 || idx === arr.length - 1)) ? 5 : 0),
+          pointBackgroundColor: '#EA580C'
+        };
+      });
+      chExecLine = new Chart(ctx, {
+        type: 'line',
+        data: { labels: m.labels, datasets },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          layout: { padding: { right: 95, top: 10 } },
+          plugins: {
+            legend: { display: false },
+            datalabels: {
+              display: (ctx) => ctx.dataIndex === ctx.dataset.data.length - 1 || (ctx.dataset.label === 'Marketplace' && ctx.dataIndex === 0),
+              align: (ctx) => ctx.dataIndex === 0 ? 'top' : 'right',
+              color: (ctx) => ctx.dataset.label === 'Marketplace' ? '#EA580C' : '#64748B',
+              font: (ctx) => ({ weight: ctx.dataset.label === 'Marketplace' ? 'bold' : '600', size: 10 }),
+              formatter: (v, ctx) => ctx.dataIndex === 0 ? (fmtId(v, 1) + '%') : (ctx.dataset.label + ' ' + fmtId(v, 1) + '%')
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#64748B', font: { size: 11 } } },
+            y: { min: 0, max: 28, grid: { color: '#F1F5F9' }, border: { display: false }, ticks: { color: '#94A3B8', callback: v => v + '%' } }
+          }
+        }
+      });
+    }
+
+    function renderExecBubble() {
+      if (!execData) return;
+      const ctx = document.getElementById('chartExecBubble');
+      if (chExecBubble) chExecBubble.destroy();
+      const chs = execData.channels;
+      chExecBubble = new Chart(ctx, {
+        type: 'bubble',
+        plugins: [quadrantPlugin],
+        data: {
+          datasets: chs.map(c => ({
+            label: c.kanal,
+            data: [{ x: c.pendapatan_m, y: c.margin_pct, r: Math.max(9, c.cac_rb / 4.2), cac: c.cac_rb }],
+            backgroundColor: c.status === 'masalah' ? 'rgba(234, 88, 12, 0.85)' : (c.status === 'unggul' ? 'rgba(30, 58, 95, 0.85)' : 'rgba(148, 163, 184, 0.75)'),
+            borderColor: c.status === 'masalah' ? '#C2410C' : '#475569',
+            borderWidth: 1.5
+          }))
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            quadrantLines: { xVal: 46, yVal: 17.2 },
+            datalabels: {
+              display: true, align: 'top', offset: 6,
+              color: (ctx) => ctx.dataset.label.includes('Marketplace') ? '#EA580C' : '#1E293B',
+              font: { weight: 'bold', size: 10 },
+              formatter: (v, ctx) => ctx.dataset.label.split(' ')[0] + ' (CAC Rp' + v.cac + ' rb)'
+            }
+          },
+          scales: {
+            x: { min: 20, max: 70, title: { display: true, text: 'Pendapatan 2026 (Rp miliar)', color: '#475569', font: { size: 11, weight: 'bold' } }, grid: { display: false } },
+            y: { min: 0, max: 32, title: { display: true, text: 'Margin Laba Bersih (%)', color: '#475569', font: { size: 11, weight: 'bold' } }, grid: { color: '#F8FAFC' } }
+          }
+        }
+      });
+    }
+
+    async function loadExecutiveData() {
+      const res = await fetch('/data-eksekutif.json?_=' + Date.now());
+      execData = await res.json();
+      document.getElementById('scrS').textContent = execData.meta.scr.situation;
+      document.getElementById('scrC').textContent = execData.meta.scr.complication;
+      document.getElementById('scrR').textContent = execData.meta.scr.resolution;
+      document.getElementById('execTableBody').innerHTML = execData.channels.map(c =>
+        '<tr class="' + (c.status === 'masalah' ? 'bg-orange-50 font-bold text-orange-800' : 'text-slate-700') + '">' +
+        '<td class="py-1.5">' + c.kanal + '</td>' +
+        '<td class="py-1.5 text-right mono">Rp' + fmtId(c.pendapatan_m, 1) + ' M</td>' +
+        '<td class="py-1.5 text-right mono">' + fmtId(c.margin_pct, 1) + '%</td>' +
+        '<td class="py-1.5 text-right mono">Rp' + c.cac_rb + ' rb</td></tr>'
+      ).join('');
+      renderExecBar();
+      renderExecLine();
+      renderExecBubble();
+    }
+
+    // ================ UPLOAD FILE CSV / JSON PENGGUNA SENDIRI ================
+    function parseCsvText(text) {
+      const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+      if (lines.length < 2) return { headers: [], rows: [] };
+      const delim = (lines[0].split(';').length > lines[0].split(',').length) ? ';' : ',';
+      const headers = lines[0].split(delim).map(h => h.replace(/^"|"$/g, '').trim());
+      const rows = lines.slice(1).map(line => {
+        const vals = line.split(delim).map(v => v.replace(/^"|"$/g, '').trim());
+        const obj = {};
+        headers.forEach((h, i) => obj[h] = vals[i] || '');
+        return obj;
+      });
+      return { headers, rows };
+    }
+
+    function handleUserFile(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      document.getElementById('uploadFileName').textContent = 'File aktif: ' + file.name;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          if (file.name.toLowerCase().endsWith('.json')) {
+            const parsed = JSON.parse(reader.result);
+            customRows = Array.isArray(parsed) ? parsed : (parsed.channels || parsed.data || [parsed]);
+            customHeaders = customRows.length ? Object.keys(customRows[0]) : [];
+          } else {
+            const p = parseCsvText(reader.result);
+            customHeaders = p.headers;
+            customRows = p.rows;
+          }
+          if (!customHeaders.length || !customRows.length) return alert('Format file kosong atau tidak terbaca.');
+
+          const selL = document.getElementById('selLabelCol');
+          const selV = document.getElementById('selValueCol');
+          selL.innerHTML = customHeaders.map(h => '<option value="' + h + '">' + h + '</option>').join('');
+          selV.innerHTML = customHeaders.map(h => '<option value="' + h + '">' + h + '</option>').join('');
+          const numCol = customHeaders.find(h => !isNaN(Number(String(customRows[0][h]).replace(',', '.')))) || customHeaders[1] || customHeaders[0];
+          selV.value = numCol;
+
+          document.getElementById('customControls').classList.remove('hidden');
+          document.getElementById('customChartBox').classList.remove('hidden');
+          document.getElementById('defaultSummaryTable').classList.add('hidden');
+          renderCustomChart();
+        } catch (err) {
+          alert('Gagal membaca file: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderCustomChart() {
+      const lCol = document.getElementById('selLabelCol').value;
+      const vCol = document.getElementById('selValueCol').value;
+      const agg = {};
+      customRows.forEach(r => {
+        const k = String(r[lCol] || 'Lainnya').slice(0, 28);
+        const v = Number(String(r[vCol] || '0').replace(/[^0-9.\-,]/g, '').replace(',', '.'));
+        if (!isNaN(v)) agg[k] = (agg[k] || 0) + v;
+      });
+      const sorted = Object.entries(agg).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      if (!sorted.length) return;
+      document.getElementById('customActionTitle').textContent = sorted[0][0] + ' mencatat ' + vCol + ' tertinggi (' + fmtId(sorted[0][1], 1) + ')';
+
+      const ctx = document.getElementById('chartCustomFile');
+      if (chCustom) chCustom.destroy();
+      chCustom = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: sorted.map(x => x[0]),
+          datasets: [{
+            data: sorted.map(x => Number(x[1].toFixed(2))),
+            backgroundColor: sorted.map((_, i) => i === 0 ? '#1E3A5F' : (i === sorted.length - 1 ? '#EA580C' : '#CBD5E1')),
+            borderRadius: 5
+          }]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          layout: { padding: { right: 45 } },
+          plugins: {
+            legend: { display: false },
+            datalabels: { display: true, anchor: 'end', align: 'right', color: '#1E293B', font: { size: 10, weight: 'bold' }, formatter: v => fmtId(v, 1) }
+          },
+          scales: { x: { beginAtZero: true, display: false }, y: { grid: { display: false }, ticks: { color: '#1E293B', font: { size: 10 } } } }
+        }
+      });
+    }
+
+    // ================ MODUL 2: DATA LUAR NEGERI & PASAR GLOBAL ================
+    function renderStocksChart(stocks) {
+      const valid = (stocks || []).filter(s => s.live && s.change_pct !== null).sort((a, b) => b.change_pct - a.change_pct);
+      if (valid.length) {
+        document.getElementById('titleStocks').textContent = valid[0].name + ' memimpin penguatan (' + (valid[0].change_pct >= 0 ? '+' : '') + fmtId(valid[0].change_pct, 2) + '%)';
+      }
+      const ctx = document.getElementById('chartStocks');
+      if (chStocks) chStocks.destroy();
+      chStocks = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: valid.map(s => s.name + ' (' + s.flag + ')'),
+          datasets: [{
+            data: valid.map(s => s.change_pct),
+            backgroundColor: valid.map(s => s.change_pct >= 0 ? '#1E3A5F' : '#EA580C'),
+            borderRadius: 5, barThickness: 22
+          }]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          layout: { padding: { left: 10, right: 45 } },
+          plugins: {
+            legend: { display: false },
+            datalabels: {
+              display: true,
+              anchor: c => c.dataset.data[c.dataIndex] >= 0 ? 'end' : 'start',
+              align: c => c.dataset.data[c.dataIndex] >= 0 ? 'right' : 'left',
+              color: c => c.dataset.data[c.dataIndex] >= 0 ? '#1E3A5F' : '#EA580C',
+              font: { weight: 'bold', size: 10 },
+              formatter: v => (v >= 0 ? '+' : '') + fmtId(v, 2) + '%'
+            }
+          },
+          scales: {
+            x: { grid: { color: '#F1F5F9' }, ticks: { color: '#64748B', callback: v => v + '%' } },
+            y: { grid: { display: false }, ticks: { color: '#1E293B', font: { size: 11, weight: '600' } } }
+          }
+        }
+      });
+    }
+
+    function renderImfChart(rows) {
+      const sorted = (rows || []).slice().sort((a, b) => (b.gdp_growth_pct || 0) - (a.gdp_growth_pct || 0));
+      if (sorted.length) {
+        document.getElementById('titleImf').textContent = 'IMF WEO: ' + sorted[0].iso3 + ' tumbuh tertinggi (' + fmtId(sorted[0].gdp_growth_pct, 1) + '% pada ' + sorted[0].year + ')';
+      }
+      const ctx = document.getElementById('chartImf');
+      if (chImf) chImf.destroy();
+      chImf = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: sorted.map(r => r.iso3 + ' (' + (r.year || '-') + ')'),
+          datasets: [{
+            data: sorted.map(r => r.gdp_growth_pct || 0),
+            backgroundColor: sorted.map((_, i) => i === 0 ? '#1E3A5F' : '#CBD5E1'),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          layout: { padding: { top: 22 } },
+          plugins: {
+            legend: { display: false },
+            datalabels: { display: true, anchor: 'end', align: 'top', color: '#1E293B', font: { weight: 'bold', size: 11 }, formatter: v => fmtId(v, 1) + '%' }
+          },
+          scales: {
+            y: { beginAtZero: true, display: false },
+            x: { grid: { display: false }, ticks: { color: '#1E293B', font: { weight: '600', size: 11 } } }
+          }
+        }
+      });
+    }
+
+    function renderForex() {
+      const rates = marketData && marketData.forex && marketData.forex.rates;
+      if (!rates) return;
+      const amt = Math.max(1, Number(document.getElementById('fxAmount').value || 100));
+      const order = [
+        { k: 'IDR', flag: '🇮🇩', label: 'Rupiah' }, { k: 'RUB', flag: '🇷🇺', label: 'Rubel Rusia' },
+        { k: 'CNY', flag: '🇨🇳', label: 'Yuan Cina' }, { k: 'KRW', flag: '🇰🇷', label: 'Won Korsel' },
+        { k: 'JPY', flag: '🇯🇵', label: 'Yen Jepang' }, { k: 'EUR', flag: '🇪🇺', label: 'Euro' }
+      ];
+      document.getElementById('fxGrid').innerHTML = order.map(o => {
+        const it = rates[o.k];
+        if (!it) return '';
+        return '<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">' +
+          '<div class="text-[11px] text-slate-500">' + o.flag + ' ' + o.k + ' (' + o.label + ')</div>' +
+          '<div class="mono font-extrabold text-sm text-[#1E3A5F] mt-0.5">' + (it.per_usd * amt).toLocaleString('id-ID', {maximumFractionDigits:2}) + '</div>' +
+          '<div class="mono text-[10px] text-teal-700">1 ' + o.k + ' = Rp ' + Number(it.to_idr || 1).toLocaleString('id-ID') + '</div></div>';
+      }).join('');
+
+      // Grafik 6: Dot / Lollipop Plot (posisi titik horizontal = paling akurat)
+      const pairs = [
+        { l: '1 EUR', v: (rates.EUR && rates.EUR.to_idr) || 0 },
+        { l: '1 USD', v: (rates.USD && rates.USD.to_idr) || 0 },
+        { l: '1 SGD', v: (rates.SGD && rates.SGD.to_idr) || 0 },
+        { l: '100 JPY', v: ((rates.JPY && rates.JPY.to_idr) || 0) * 100 },
+        { l: '1 CNY', v: (rates.CNY && rates.CNY.to_idr) || 0 },
+        { l: '10 RUB', v: ((rates.RUB && rates.RUB.to_idr) || 0) * 10 },
+        { l: '100 KRW', v: ((rates.KRW && rates.KRW.to_idr) || 0) * 100 }
+      ].sort((a, b) => b.v - a.v);
+
+      const ctx = document.getElementById('chartForexDot');
+      if (chForexDot) chForexDot.destroy();
+      chForexDot = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: pairs.map(p => p.l),
+          datasets: [
+            { type: 'bar', data: pairs.map(p => Math.round(p.v)), backgroundColor: '#E2E8F0', barThickness: 4, datalabels: { display: false } },
+            {
+              type: 'scatter',
+              data: pairs.map((p, idx) => ({ x: Math.round(p.v), y: p.l })),
+              pointRadius: 7,
+              pointBackgroundColor: pairs.map(p => p.l === '1 USD' ? '#EA580C' : '#1E3A5F'),
+              datalabels: { display: true, align: 'right', offset: 8, color: '#1E293B', font: { weight: 'bold', size: 10 }, formatter: v => 'Rp ' + Number(v.x).toLocaleString('id-ID') }
+            }
+          ]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          layout: { padding: { right: 85 } },
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, grid: { color: '#F1F5F9' }, ticks: { color: '#64748B', callback: v => 'Rp' + (v/1000) + 'rb' } },
+            y: { grid: { display: false }, ticks: { color: '#1E293B', font: { weight: '700', size: 11 } } }
+          }
+        }
+      });
+    }
+
+    function renderGdpChart(series, name) {
+      const ctx = document.getElementById('chartGdp');
+      if (chGdp) chGdp.destroy();
+      document.getElementById('titleGdp').textContent = series.length
+        ? (name + ': PDB mencapai ' + fmtUsd(series[series.length - 1].value) + ' pada ' + series[series.length - 1].year)
+        : (name + ': Data historis PDB resmi tidak dipublikasikan (World Bank)');
+      chGdp = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: series.length ? series.map(s => s.year) : ['Data Terbatas'],
+          datasets: [{
+            data: series.length ? series.map(s => Number((s.value / 1e9).toFixed(1))) : [0],
+            borderColor: '#1E3A5F', backgroundColor: 'rgba(30, 58, 95, 0.12)',
+            borderWidth: 2.5, fill: true, tension: 0.3, pointRadius: 4, pointBackgroundColor: '#EA580C'
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { grid: { color: '#E2E8F0' }, ticks: { color: '#64748B', callback: v => '$' + v + 'B' } },
+            x: { grid: { display: false }, ticks: { color: '#1E293B' } }
+          }
+        }
+      });
+    }
+
+    function updateTerminalMirror() {
+      const lines = ['[GHANI-SERVER] LIVE OVERSEAS OUTPUT (' + new Date().toLocaleString('id-ID') + ')'];
+      if (marketData && marketData.forex && marketData.forex.rates) {
+        lines.push('\n[KURS BASIS 1 USD]');
+        for (const c of ['USD','RUB','CNY','KRW','IDR','EUR','JPY']) {
+          const it = marketData.forex.rates[c];
+          if (it) lines.push('  ' + c.padEnd(4) + ' : ' + String(it.per_usd).padStart(10) + '  (1 ' + c + ' = Rp ' + Number(it.to_idr || 0).toLocaleString('id-ID') + ')');
+        }
+      }
+      if (marketData && marketData.stocks) {
+        lines.push('\n[INDEKS SAHAM GLOBAL]');
+        marketData.stocks.forEach(s => lines.push('  ' + s.name.padEnd(19) + ' | ' + (s.price !== null ? (s.price + ' ' + s.currency) : 'N/A').padStart(14) + ' | ' + (s.change_pct !== null ? (s.change_pct + '%') : 'N/A')));
+      }
+      document.getElementById('terminalMirror').textContent = lines.join('\n');
+    }
+
+    async function loadSnapshotFirst() {
+      try {
+        const res = await fetch('/snapshot.json?_=' + Date.now());
+        if (!res.ok) return;
+        const s = await res.json();
+        marketData = { forex: s.forex, stocks: s.stocks };
+        datasetData = { imf_live: { rows: s.imf_rows || [] }, catalog: [] };
+        document.getElementById('fxTime').textContent = 'Snapshot: ' + s.generated_at;
+        renderForex(); renderStocksChart(s.stocks); renderImfChart(s.imf_rows); updateTerminalMirror();
+      } catch {}
+    }
+
+    async function loadIntel(code) {
+      document.querySelectorAll('.pin-btn').forEach(b => {
+        const active = b.dataset.code === code;
+        b.style.backgroundColor = active ? '#1E3A5F' : '#F8FAFC';
+        b.style.color = active ? '#FFFFFF' : '#0F172A';
+      });
+      const res = await fetch('/api/global?action=intel&code=' + encodeURIComponent(code));
+      const d = await res.json();
+      currentIntel = d;
+      const p = d.profile;
+      document.getElementById('cFlag').src = p.flag || '';
+      document.getElementById('cName').textContent = p.name;
+      document.getElementById('cCode').textContent = p.cca3;
+      document.getElementById('cOfficial').textContent = p.official;
+      document.getElementById('cCapital').textContent = p.capital;
+      document.getElementById('cWeather').textContent = d.weather ? (d.weather.temperature + '°C • ' + d.weather.windspeed + ' km/j') : 'N/A';
+      document.getElementById('kGdp').textContent = fmtUsd(d.macro.gdp.latest);
+      document.getElementById('kPop').textContent = Number(p.population || 0).toLocaleString('id-ID');
+      document.getElementById('cWiki').textContent = (d.wiki && d.wiki.extract) || '-';
+      renderGdpChart(d.macro.gdp.series || [], p.name);
+      const news = d.news || [];
+      document.getElementById('newsGrid').innerHTML = news.length
+        ? news.map(n => '<a href="' + n.url + '" target="_blank" class="bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl p-3 block"><div class="text-[10px] mono text-orange-600 truncate">' + n.domain + '</div><div class="font-bold text-slate-900 mt-1 line-clamp-2">' + n.title + '</div></a>').join('')
+        : '<div class="col-span-full text-slate-500 text-xs">Aliran berita GDELT sedang sibuk.</div>';
+    }
+
+    async function refreshGlobal() {
+      const [mRes, dRes, cRes] = await Promise.allSettled([
+        fetch('/api/global?action=markets').then(r => r.json()),
+        fetch('/api/global?action=datasets').then(r => r.json()),
+        fetch('/api/global?action=countries').then(r => r.json())
+      ]);
+      if (mRes.status === 'fulfilled' && mRes.value.status === 'success') {
+        marketData = mRes.value;
+        document.getElementById('relayNode').textContent = marketData.relay || 'VERCEL-LIVE';
+        document.getElementById('fxTime').textContent = 'Live UTC: ' + ((marketData.forex && marketData.forex.updated_utc) || '-');
+        renderForex(); renderStocksChart(marketData.stocks); updateTerminalMirror();
+      }
+      if (dRes.status === 'fulfilled' && dRes.value.status === 'success') {
+        datasetData = dRes.value;
+        if (datasetData.imf_live && datasetData.imf_live.rows) renderImfChart(datasetData.imf_live.rows);
+        document.getElementById('datasetGrid').innerHTML = (datasetData.catalog || []).map(c =>
+          '<a href="' + c.url + '" target="_blank" class="block bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl p-3"><div class="text-[10px] font-bold text-[#1E3A5F]">' + c.org + ' • ' + c.format + '</div><div class="font-bold text-slate-900">' + c.title + '</div><div class="text-[11px] text-slate-500">' + c.coverage + '</div></a>'
+        ).join('');
+      }
+      if (cRes.status === 'fulfilled' && cRes.value.countries) {
+        allCountries = cRes.value.countries;
+        document.getElementById('countrySelect').innerHTML = '<option value="">Pilih dari ' + allCountries.length + ' negara...</option>' +
+          allCountries.map(c => '<option value="' + c.cca3 + '">' + c.name + ' (' + c.cca3 + ')</option>').join('');
+      }
+      loadIntel((currentIntel && currentIntel.profile && currentIntel.profile.cca3) || 'USA');
+    }
+
+    document.getElementById('countrySearch').addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      const f = allCountries.filter(c => c.name.toLowerCase().includes(q) || c.cca3.toLowerCase().includes(q));
+      document.getElementById('countrySelect').innerHTML = '<option value="">Hasil: ' + f.length + ' negara</option>' +
+        f.map(c => '<option value="' + c.cca3 + '">' + c.name + ' (' + c.cca3 + ')</option>').join('');
+      if (f.length === 1) loadIntel(f[0].cca3);
+    });
+
+    function exportActiveCsv() {
+      let rows, fname;
+      if (activeTab === 'exec' && execData) {
+        rows = [['Kanal','Pendapatan_RpM','Target_RpM','Margin_Pct','Laba_RpM','CAC_Rb']];
+        execData.channels.forEach(c => rows.push(['"' + c.kanal + '"', c.pendapatan_m, c.target_m, c.margin_pct, c.laba_m, c.cac_rb]));
+        fname = 'pt_nusantara_ritel_fy2026.csv';
+      } else {
+        rows = [['Simbol','Indeks','Negara','Harga','Perubahan_Pct']];
+        ((marketData && marketData.stocks) || []).forEach(s => rows.push([s.symbol, '"' + s.name + '"', '"' + s.country + '"', s.price !== null ? s.price : '', s.change_pct !== null ? s.change_pct : '']));
+        fname = 'global_markets_v5.csv';
+      }
+      const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; a.click();
+    }
+
+    loadExecutiveData();
+    loadSnapshotFirst();
+  </script>
+</body>
+</html>

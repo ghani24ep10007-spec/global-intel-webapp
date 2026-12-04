@@ -1,0 +1,40 @@
+{
+  "meta": {
+    "sumber": "Slide Visualisasi Data Bagian 2 — Prinsip Visualisasi Bisnis & Eksekutif",
+    "perusahaan": "PT Nusantara Ritel (FY2026)",
+    "big_idea": "Pindahkan 30% anggaran promosi dari Marketplace ke aplikasi seluler: setiap Rp100 pendapatan Marketplace hanya menyisakan Rp6 laba, sedangkan aplikasi menyisakan Rp24.",
+    "scr": {
+      "situation": "Pendapatan 2026 tumbuh 15,8% menjadi Rp229,9 M, melampaui target Rp220,0 M (104,5%).",
+      "complication": "Laba bersih hanya tumbuh +8,9% (Rp39,54 M) karena margin Marketplace merosot tajam dari 11,6% (Jan) ke 2,0% (Des).",
+      "resolution": "Realokasi 30% anggaran promosi Marketplace ke program loyalitas aplikasi seluler, renegosiasi komisi platform, dan tetapkan ambang batas margin minimum 10%."
+    }
+  },
+  "kpi": {
+    "pendapatan_m": 229.9,
+    "target_m": 220.0,
+    "pendapatan_yoy_pct": 15.8,
+    "laba_bersih_m": 39.54,
+    "laba_yoy_pct": 8.9,
+    "margin_perusahaan_pct": 17.2,
+    "margin_rata_sederhana_pct": 17.8,
+    "margin_delta_poin": -1.1,
+    "realisasi_target_pct": 104.5
+  },
+  "channels": [
+    { "kanal": "Aplikasi Seluler (Direct)", "pendapatan_m": 48.5, "target_m": 45.0, "margin_pct": 24.2, "laba_m": 11.74, "cac_rb": 42, "status": "unggul" },
+    { "kanal": "Mitra B2B Korporat", "pendapatan_m": 29.8, "target_m": 30.0, "margin_pct": 21.0, "laba_m": 6.26, "cac_rb": 38, "status": "stabil" },
+    { "kanal": "Situs Web E-Commerce", "pendapatan_m": 34.2, "target_m": 35.0, "margin_pct": 19.1, "laba_m": 6.53, "cac_rb": 51, "status": "stabil" },
+    { "kanal": "Toko Fisik Flagship", "pendapatan_m": 62.0, "target_m": 60.0, "margin_pct": 18.5, "laba_m": 11.47, "cac_rb": 65, "status": "stabil" },
+    { "kanal": "Marketplace Pihak Ketiga", "pendapatan_m": 55.4, "target_m": 50.0, "margin_pct": 6.4, "laba_m": 3.55, "cac_rb": 118, "status": "masalah" }
+  ],
+  "monthly_margin": {
+    "labels": ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"],
+    "series": {
+      "Aplikasi Seluler": [23.1, 23.4, 23.6, 23.9, 24.0, 24.2, 24.3, 24.5, 24.6, 24.8, 24.9, 25.1],
+      "Mitra B2B":        [20.7, 20.8, 20.8, 20.9, 21.0, 21.0, 21.1, 21.1, 21.1, 21.2, 21.2, 21.1],
+      "Situs Web":        [18.6, 18.7, 18.8, 18.9, 19.0, 19.1, 19.2, 19.3, 19.4, 19.5, 19.6, 19.7],
+      "Toko Fisik":       [18.8, 18.8, 18.7, 18.6, 18.6, 18.5, 18.4, 18.4, 18.3, 18.3, 18.2, 18.3],
+      "Marketplace":      [11.6, 10.8, 9.6, 8.5, 7.4, 6.5, 5.7, 4.9, 4.1, 3.3, 2.6, 2.0]
+    }
+  }
+}

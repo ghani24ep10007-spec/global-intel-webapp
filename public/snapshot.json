@@ -1,0 +1,123 @@
+{
+    "generated_at":  "03 Dec 2026 13:11:40 WIB",
+    "forex":  {
+                  "updated_utc":  "Thu, 03 Dec 2026 00:02:31 +0000",
+                  "source":  "ExchangeRate-API",
+                  "rates":  {
+                                "CNY":  {
+                                            "per_usd":  6.675,
+                                            "to_idr":  2760.9
+                                        },
+                                "IDR":  {
+                                            "per_usd":  18428.9942,
+                                            "to_idr":  1
+                                        },
+                                "JPY":  {
+                                            "per_usd":  160.8646,
+                                            "to_idr":  114.56
+                                        },
+                                "RUB":  {
+                                            "per_usd":  83.0371,
+                                            "to_idr":  221.94
+                                        },
+                                "USD":  {
+                                            "per_usd":  1,
+                                            "to_idr":  18428.99
+                                        },
+                                "EUR":  {
+                                            "per_usd":  0.9219,
+                                            "to_idr":  19990.1
+                                        },
+                                "KRW":  {
+                                            "per_usd":  1326.7696,
+                                            "to_idr":  13.89
+                                        },
+                                "SGD":  {
+                                            "per_usd":  1.2942,
+                                            "to_idr":  14239.47
+                                        }
+                            }
+              },
+    "stocks":  [
+                   {
+                       "symbol":  "^GSPC",
+                       "name":  "S\u0026P 500",
+                       "country":  "Amerika Serikat",
+                       "flag":  "US",
+                       "price":  7401.26,
+                       "change":  200.17,
+                       "change_pct":  2.78,
+                       "currency":  "USD",
+                       "live":  true
+                   },
+                   {
+                       "symbol":  "^IXIC",
+                       "name":  "NASDAQ Composite",
+                       "country":  "Amerika Serikat",
+                       "flag":  "US",
+                       "price":  24689.01,
+                       "change":  955.47,
+                       "change_pct":  4.03,
+                       "currency":  "USD",
+                       "live":  true
+                   },
+                   {
+                       "symbol":  "000001.SS",
+                       "name":  "Shanghai Composite",
+                       "country":  "Cina",
+                       "flag":  "CN",
+                       "price":  3652.93,
+                       "change":  46.44,
+                       "change_pct":  1.29,
+                       "currency":  "CNY",
+                       "live":  true
+                   },
+                   {
+                       "symbol":  "^KS11",
+                       "name":  "KOSPI Index",
+                       "country":  "Korea Selatan",
+                       "flag":  "KR",
+                       "price":  5514.95,
+                       "change":  803.74,
+                       "change_pct":  17.06,
+                       "currency":  "KRW",
+                       "live":  true
+                   },
+                   {
+                       "symbol":  "^N225",
+                       "name":  "Nikkei 225",
+                       "country":  "Jepang",
+                       "flag":  "JP",
+                       "price":  61562.38,
+                       "change":  2851.27,
+                       "change_pct":  4.86,
+                       "currency":  "JPY",
+                       "live":  true
+                   },
+                   {
+                       "symbol":  "^JKSE",
+                       "name":  "IHSG (IDX)",
+                       "country":  "Indonesia",
+                       "flag":  "ID",
+                       "price":  5429.97,
+                       "change":  91.51,
+                       "change_pct":  1.71,
+                       "currency":  "IDR",
+                       "live":  true
+                   },
+                   {
+                       "symbol":  "IMOEX.ME",
+                       "name":  "MOEX Russia",
+                       "country":  "Rusia",
+                       "flag":  "RU",
+                       "price":  null,
+                       "change":  null,
+                       "change_pct":  null,
+                       "currency":  "-",
+                       "live":  false
+                   }
+               ],
+    "imf_rows":  [
+
+                 ]
+}
